@@ -1,127 +1,24 @@
-const state = { step: "device", device: "", playStyle: "", settings: null };
-const $ = (selector) => document.querySelector(selector);
-const messages = $("#chat-messages");
-const chatForm = $("#chat-form");
-const chatInput = $("#chat-input");
-
-function addMessage(text, who = "assistant") {
-  const bubble = document.createElement("div");
-  bubble.className = `message ${who}`;
-  const label = document.createElement("span");
-  label.className = "message-label";
-  label.textContent = who === "assistant" ? "SENSI AI" : "VOCÊ";
-  bubble.append(label, document.createTextNode(text));
-  messages.appendChild(bubble);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-function showResults() {
-  const base = { "Geral": 90, "Ponto vermelho": 88, "Mira 2x": 82, "Mira 4x": 76, "AWM": 35, "Olhadinha": 75, "Botão de tiro": "45%" };
-  state.settings = { ...base };
-  $("#device-summary").textContent = `Dispositivo informado: ${state.device}. Estilo desejado: ${state.playStyle}.`;
-  renderSettings();
-  $("#results").classList.remove("hidden");
-}
-
-function renderSettings() {
-  const grid = $("#settings-grid");
-  grid.replaceChildren();
-  Object.entries(state.settings).forEach(([name, value]) => {
-    const card = document.createElement("div");
-    card.className = "setting";
-    const label = document.createElement("span");
-    label.textContent = name;
-    const number = document.createElement("strong");
-    number.textContent = value;
-    card.append(label, number);
-    grid.append(card);
-  });
-}
-
-function handleChat(text) {
-  const clean = text.trim();
-  if (!clean) return;
-  addMessage(clean, "user");
-
-  if (state.step === "device") {
-    state.device = clean;
-    state.step = "style";
-    addMessage("Legal! Agora descreva o tipo de sensibilidade que você procura. Por exemplo: rápida para puxar capa, mais controlada para evitar passar da cabeça ou equilibrada para várias armas.");
-    return;
-  }
-  if (state.step === "style") {
-    state.playStyle = clean;
-    state.step = "feedback";
-    showResults();
-    addMessage("Montei um ponto de partida ilustrativo para você. Ainda não consultei fontes externas nem detectei seu aparelho automaticamente. Teste no modo treinamento e me conte o que aconteceu. Não altere DPI sem confirmar primeiro as opções e recomendações oficiais do fabricante.");
-    return;
-  }
-  handleFeedback(clean);
-}
-
-function handleFeedback(text) {
-  const lower = text.toLocaleLowerCase("pt-BR");
-  const changes = [];
-  const adjust = (key, amount, reason) => {
-    const oldValue = Number.parseInt(state.settings[key], 10);
-    const next = Math.max(1, Math.min(200, oldValue + amount));
-    state.settings[key] = key === "Botão de tiro" ? `${Math.max(1, Math.min(100, next))}%` : next;
-    changes.push(`${key}: ${oldValue} → ${state.settings[key]} (${reason})`);
-  };
-
-  if (/passa|passando|sobe demais|muito alta|acima|pina demais|pinando|ultrapassa/.test(lower)) {
-    adjust("Geral", -4, "redução pequena para testar mais controle");
-    adjust("Ponto vermelho", -3, "redução pequena para testar mais controle");
-  } else if (/pesada|lenta|não sobe|difícil|travada|baixo demais/.test(lower)) {
-    adjust("Geral", 3, "aumento pequeno para testar resposta");
-    adjust("Ponto vermelho", 2, "aumento pequeno para testar resposta");
-  } else if (/botão|tiro/.test(lower)) {
-    changes.push("Experimente mudar o botão de tiro em passos de 2% a 3%, mantendo a posição confortável.");
-  } else {
-    changes.push("Ainda não identifiquei um padrão claro. Diga se a mira está passando do alvo, ficando abaixo dele ou se está difícil acompanhar o movimento.");
-  }
-
-  renderSettings();
-  const response = changes.join("\n") + "\n\nTeste novamente antes de fazer outro ajuste. Mude poucas configurações por vez para descobrir o que realmente ajudou.";
-  $("#adjustment-result").textContent = response;
-  addMessage(response);
-}
-
-chatForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  handleChat(chatInput.value);
-  chatInput.value = "";
-  chatInput.focus();
-});
-
-$("#feedback-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const input = $("#feedback-input");
-  const text = input.value.trim();
-  if (!text) return;
-  addMessage(text, "user");
-  handleFeedback(text);
-  input.value = "";
-});
-
-$("#copy-settings").addEventListener("click", async () => {
-  const text = Object.entries(state.settings || {}).map(([key, value]) => `${key}: ${value}`).join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-    $("#copy-settings").textContent = "COPIADO!";
-  } catch {
-    $("#copy-settings").textContent = "NÃO FOI POSSÍVEL COPIAR";
-  }
-});
-
-$("#reset-chat").addEventListener("click", () => {
-  state.step = "device";
-  state.device = "";
-  state.playStyle = "";
-  state.settings = null;
-  messages.replaceChildren();
-  $("#results").classList.add("hidden");
-  $("#adjustment-result").textContent = "";
-  addMessage("Conversa reiniciada! Qual é a marca e o modelo exato do seu celular?");
-  chatInput.focus();
-});
+const $=s=>document.querySelector(s),KEY="cssff-history-v3";
+const state={chats:[],active:null,device:"",recognition:null,listening:false};
+const messages=$("#messages"),input=$("#chat-input");
+function randomName(){const a=["NOVA","SHADOW","FIRE","PIXEL","BLAZE","FROST","RAPID"],b=["PLAYER","AIM","GAMER","WOLF","ACE","DRAGON"];return a[Math.random()*a.length|0]+"-"+b[Math.random()*b.length|0]+"-"+(100+Math.random()*900|0)}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function chat(){return state.chats.find(c=>c.id===state.active)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({name:$("#profile-name").textContent,chats:state.chats,active:state.active}))}catch{}}
+function bubble(text,who="assistant",store=true){const el=document.createElement("div");el.className="message "+who;const label=document.createElement("b");label.textContent=who==="assistant"?"SENSI AI":$("#profile-name").textContent;el.append(label,document.createTextNode(text));messages.append(el);messages.scrollTop=messages.scrollHeight;if(store&&chat()){chat().messages.push({text,who});if(who==="user"&&chat().title==="Nova conversa")chat().title=text.slice(0,34);save();renderHistory()}}
+function render(){messages.replaceChildren();const c=chat();$("#chat-title").textContent=(c?.title||"NOVA CONVERSA").toLocaleUpperCase("pt-BR");if(!c||!c.messages.length){bubble("Olá! Use o botão + para conferir seu celular. Depois, descreva o tipo de sensibilidade que procura: rápida para puxar capa, controlada para não passar do alvo ou equilibrada.", "assistant",false);return}c.messages.forEach(m=>bubble(m.text,m.who,false))}
+function renderHistory(){const box=$("#history");box.replaceChildren();if(!state.chats.length){const p=document.createElement("p");p.className="empty-history";p.textContent="Suas conversas aparecerão aqui.";box.append(p);return}state.chats.slice().reverse().forEach(c=>{const b=document.createElement("button");b.className="history-item"+(c.id===state.active?" active":"");b.textContent=c.title;b.onclick=()=>{state.active=c.id;save();render();renderHistory();closeDrawer();$("#research-card").classList.add("hidden")};box.append(b)})}
+function newChat(){const c={id:id(),title:"Nova conversa",messages:[],device:""};state.chats.push(c);state.active=c.id;save();render();renderHistory();closeDrawer();$("#research-card").classList.add("hidden");input.focus()}
+function openDrawer(){$("#drawer").classList.add("open");$("#backdrop").classList.add("open")}function closeDrawer(){$("#drawer").classList.remove("open");$("#backdrop").classList.remove("open")}
+function detect(){const ua=navigator.userAgent||"",list=["Moto G15","Moto G54","Moto G34","Moto G84","Moto G73","Moto G53","Moto G32","Moto Edge","Redmi Note 14","Redmi Note 13","Redmi Note 12","Redmi 13","POCO X6","POCO M6","Galaxy A55","Galaxy A54","Galaxy A35","Galaxy A25","Galaxy A15","Galaxy A05","Galaxy S24","iPhone 16","iPhone 15","iPhone 14"];const found=list.find(x=>ua.toLowerCase().includes(x.toLowerCase()));if(found)return found;if(/iPhone/i.test(ua))return "iPhone (modelo não identificado)";if(/Moto|Motorola/i.test(ua))return "Motorola (modelo não identificado)";if(/Samsung|SM-/i.test(ua))return "Samsung Galaxy (modelo não identificado)";if(/Redmi|POCO|Xiaomi/i.test(ua))return "Xiaomi (modelo não identificado)";return ""}
+const catalog=["Motorola Moto G15","Motorola Moto G54","Motorola Moto G34","Motorola Moto G84","Motorola Moto G73","Motorola Moto G53","Motorola Moto G32","Motorola Edge 50","Samsung Galaxy A55","Samsung Galaxy A54","Samsung Galaxy A35","Samsung Galaxy A25","Samsung Galaxy A15","Samsung Galaxy A05","Samsung Galaxy S24","Xiaomi Redmi Note 14","Xiaomi Redmi Note 13","Xiaomi Redmi Note 12","Xiaomi Redmi 13","Xiaomi POCO X6","Xiaomi POCO M6","Apple iPhone 16","Apple iPhone 15","Apple iPhone 14","Outro dispositivo"];
+function devicePanel(){const guess=detect();state.device=guess;$("#detect-status").textContent=guess?"Sugestão automática: "+guess+". Confira antes de confirmar.":"O navegador não informou o modelo exato. Pesquise e selecione seu aparelho.";$("#device-panel").classList.remove("hidden");renderOptions()}
+function renderOptions(){const term=$("#device-search").value.toLowerCase(),box=$("#device-options");box.replaceChildren();catalog.filter(x=>x.toLowerCase().includes(term)).forEach(x=>{const b=document.createElement("button");b.type="button";b.className="device-option"+(x===state.device?" selected":"");b.textContent=x;b.onclick=()=>{state.device=x;$("#selected-label").textContent=x;renderOptions()};box.append(b)});$("#selected-label").textContent=state.device||"Nenhum"}
+function confirmDevice(){if(!state.device){$("#detect-status").textContent="Escolha um modelo na lista primeiro.";return}chat().device=state.device;$("#device-panel").classList.add("hidden");bubble("Dispositivo selecionado: "+state.device+". Agora descreva o tipo de sensibilidade que você quer.");save()}
+function cleanSpeech(t){t=t.replace(/\s+/g," ").trim();if(!t)return "";t=t[0].toLocaleUpperCase("pt-BR")+t.slice(1);return /[.!?]$/.test(t)?t:t+"."}
+function voice(){const API=window.SpeechRecognition||window.webkitSpeechRecognition;if(!API){$("#voice-status").textContent="Ditado por voz não compatível neste navegador. Digite sua mensagem.";$("#mic-button").disabled=true;return}const r=new API();state.recognition=r;r.lang="pt-BR";r.interimResults=true;r.continuous=false;let final="";r.onstart=()=>{state.listening=true;final="";$("#mic-button").classList.add("recording");$("#voice-status").textContent="Ouvindo... fale sua mensagem."};r.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){let t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=t+" ";else interim+=t}input.value=cleanSpeech(final+interim)};r.onerror=e=>{$("#voice-status").textContent=e.error==="not-allowed"?"Permita o acesso ao microfone no navegador.":"Não consegui captar. Tente novamente ou digite."};r.onend=()=>{state.listening=false;$("#mic-button").classList.remove("recording");if(input.value.trim())input.value=cleanSpeech(input.value);if(!$("#voice-status").textContent.startsWith("Permita"))$("#voice-status").textContent="Texto transcrito. Revise antes de enviar."};$("#mic-button").onclick=()=>{if(state.listening)r.stop();else try{r.start()}catch{$("#voice-status").textContent="Aguarde um instante e tente novamente."}}}
+function answer(text){const c=chat();if(!c.device){bubble("Primeiro confirme seu celular pelo botão + ao lado da caixa de mensagem. Assim evitamos associar uma configuração ao aparelho errado.");return}c.preference=text;save();bubble("Entendi! Preferência: "+text+"\nDispositivo: "+c.device+".\n\nAinda não existe uma conexão de pesquisa online nem uma IA externa neste protótipo. Não vou inventar números ou afirmar que pesquisei configurações. A próxima etapa é integrar uma pesquisa segura que mostre fontes, datas e o modelo exato antes de sugerir valores.");$("#research-copy").textContent="Dispositivo: "+c.device+" • Preferência: "+text;$("#research-card").classList.remove("hidden")}
+$("#chat-form").onsubmit=e=>{e.preventDefault();const t=input.value.trim();if(!t)return;bubble(t,"user");input.value="";answer(t)};
+$("#menu-button").onclick=openDrawer;$("#close-drawer").onclick=closeDrawer;$("#backdrop").onclick=closeDrawer;$("#new-chat").onclick=newChat;$("#new-chat-top").onclick=newChat;
+$("#add-button").onclick=()=>{if($("#device-panel").classList.contains("hidden"))devicePanel();else $("#device-panel").classList.add("hidden")};$("#close-panel").onclick=()=>$("#device-panel").classList.add("hidden");$("#device-search").oninput=renderOptions;$("#confirm-device").onclick=confirmDevice;$("#detect-again").onclick=devicePanel;
+try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){$("#profile-name").textContent=saved.name||randomName();state.chats=Array.isArray(saved.chats)?saved.chats:[];state.active=saved.active}}catch{}if(!$("#profile-name").textContent)$("#profile-name").textContent=randomName();if(!state.chats.length)newChat();else{if(!chat())state.active=state.chats[0].id;render();renderHistory()}voice();setTimeout(()=>{$("#splash").classList.add("hidden");$("#app").classList.remove("hidden")},3000);
