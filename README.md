@@ -1,25 +1,27 @@
 # Create Sensitivity Settings for Free Fire
 
-Site responsivo para ajudar jogadores a organizar testes de sensibilidade a partir do dispositivo informado e do estilo de jogo desejado.
+## Interface atual
+- Tela de abertura vermelha com o nome do site por 3 segundos.
+- Perfil local com nome aleatório não editável.
+- Menu lateral com histórico e criação de conversas.
+- Botão + para conferir ou selecionar o dispositivo.
+- Tentativa limitada de detectar o modelo por pistas do navegador.
+- Ditado em português com reconhecimento de voz do navegador, quando suportado.
+- Interface preta/vermelha com botões arredondados estilo cartoon.
 
-## Estrutura
+## Arquivos
+- `index.html`: estrutura da interface.
+- `styles.css`: tema e responsividade.
+- `app.js`: histórico local, perfil, seleção de aparelho e ditado.
 
-- `index.html` — estrutura da página e interface do chat.
-- `styles.css` — tema preto/vermelho, componentes Cartoon e layout responsivo.
-- `app.js` — fluxo inicial da conversa, apresentação das configurações e ajustes graduais baseados no relato do jogador.
+## Limitações
+Este é um protótipo de interface. **Ainda não pesquisa a internet, não consulta avaliações reais, não usa IA externa e não gera sensibilidades validadas por aparelho.** Não apresenta valores aleatórios como resultados pesquisados.
 
-## Como executar
+O navegador normalmente não revela o modelo exato por privacidade. A detecção usa pistas do user-agent e pode falhar; a pessoa deve confirmar o modelo. A lista de aparelhos é uma seleção inicial de exemplos, não um catálogo completo.
 
-Abra `index.html` no navegador ou publique o repositório com GitHub Pages.
+O ditado depende do suporte do navegador e da permissão do microfone. O texto deve ser revisado antes de enviar.
 
-## Estado atual e limitações
+## Próxima etapa: pesquisa real
+Será necessário um backend seguro para pesquisar fontes, registrar URL e data, comparar relatos, conectar uma IA sem expor chaves no JavaScript público e ajustar recomendações com base no feedback. DPI só deve ser sugerido com evidência confiável. O site não altera configurações do Android nem do Free Fire.
 
-Esta é a primeira versão funcional de interface/protótipo. Ela ainda não faz pesquisa real na internet, não identifica automaticamente o modelo do aparelho pelo navegador e não usa um modelo de IA conectado. Os valores iniciais são ilustrativos e o ajuste de feedback usa regras simples no navegador.
-
-Para implementar pesquisa confiável e IA real, será necessário adicionar um backend seguro que consulte fontes externas, registre a origem/data das configurações e conecte um provedor de IA sem expor chaves secretas no JavaScript público. O navegador pode fornecer apenas alguns dados do dispositivo; o modelo exato deve ser confirmado pelo usuário ou por um aplicativo nativo.
-
-DPI só deve ser recomendado quando houver informação confiável e compatível com o dispositivo. O site não altera configurações do Android nem do Free Fire automaticamente.
-
-## Aviso
-
-Projeto independente, não afiliado à Garena. Free Fire é uma marca de seus respectivos proprietários.
+Projeto independente, não afiliado à Garena.
