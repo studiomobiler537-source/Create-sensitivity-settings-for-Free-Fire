@@ -1,54 +1,9 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="Encontre e ajuste configurações de sensibilidade do Free Fire para seu dispositivo.">
-  <title>Create Sensitivity Settings for Free Fire</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Página inicial"><span class="brand-mark">CS</span><span>CREATE <b>SENSITIVITY</b><small>SETTINGS FOR FREE FIRE</small></span></a>
-    <span class="status"><i></i> ASSISTENTE ONLINE</span>
-  </header>
-  <main class="shell">
-    <section class="intro">
-      <div class="eyebrow"><span></span> PERSONALIZAÇÃO INTELIGENTE</div>
-      <h1>Sua sensibilidade.<br><em>Seu jeito de jogar.</em></h1>
-      <p>Conte qual celular você usa e como gosta de jogar. Vamos montar um ponto de partida e ajudar você a ajustar cada configuração com base nos seus testes.</p>
-    </section>
-    <section class="workspace">
-      <aside class="side-card">
-        <div class="side-heading"><span class="bot-avatar">✦</span><div><b>SENSI AI</b><small>ASSISTENTE DE CONFIGURAÇÃO</small></div></div>
-        <div class="side-copy"><b>Como funciona?</b><p>1. Informe seu dispositivo.<br>2. Descreva sua preferência.<br>3. Receba uma configuração inicial.<br>4. Conte o resultado e refine os ajustes.</p></div>
-        <div class="notice"><b>Importante</b><p>As sugestões são pontos de partida, não garantias de desempenho. Teste no treinamento e altere aos poucos.</p></div>
-        <div class="side-footer">PROJETO INDEPENDENTE • NÃO OFICIAL</div>
-      </aside>
-      <section class="chat-card" aria-label="Chat de configuração">
-        <div class="chat-header"><div><span class="live-dot"></span><b>CHAT DE CONFIGURAÇÃO</b></div><button id="reset-chat" class="icon-button" title="Reiniciar conversa" aria-label="Reiniciar conversa">↻</button></div>
-        <div id="chat-messages" class="messages" aria-live="polite">
-          <div class="message assistant"><span class="message-label">SENSI AI</span>Olá! Vamos encontrar um bom ponto de partida para sua sensibilidade. Qual é a marca e o modelo exato do seu celular?</div>
-        </div>
-        <form id="chat-form" class="chat-form">
-          <label class="sr-only" for="chat-input">Digite sua mensagem</label>
-          <input id="chat-input" maxlength="500" autocomplete="off" placeholder="Ex.: Motorola Moto G15..." required>
-          <button class="send-button" type="submit" aria-label="Enviar mensagem">➜</button>
-        </form>
-        <div class="chat-hint">Não envie senhas ou informações pessoais.</div>
-      </section>
-    </section>
-    <section id="results" class="results hidden">
-      <div class="results-title"><div><div class="eyebrow"><span></span> SEU PONTO DE PARTIDA</div><h2>Configuração sugerida</h2></div><button id="copy-settings" class="cartoon-button secondary">COPIAR CONFIGURAÇÃO</button></div>
-      <p id="device-summary" class="device-summary"></p>
-      <div id="settings-grid" class="settings-grid"></div>
-      <div class="result-note">Os valores são sugestões iniciais ilustrativas, não foram pesquisados nem testados automaticamente neste protótipo. Ajuste no jogo em pequenas etapas.</div>
-      <div class="feedback-box"><div><b>Como foi sua experiência?</b><p>Conte o que aconteceu para receber uma sugestão de ajuste gradual.</p></div><form id="feedback-form"><label class="sr-only" for="feedback-input">Descreva o resultado do teste</label><input id="feedback-input" maxlength="500" placeholder="Ex.: a mira passou muito da cabeça..." required><button class="cartoon-button" type="submit">AJUSTAR</button></form><div id="adjustment-result" class="adjustment-result" aria-live="polite"></div></div>
-    </section>
-    <footer>CREATE SENSITIVITY SETTINGS FOR FREE FIRE <span>Feito para ajudar você a personalizar seus testes.</span></footer>
-  </main>
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d92735"><title>Create Sensitivity Settings for Free Fire</title><link rel="stylesheet" href="styles.css"></head><body>
+<div id="splash" class="splash"><div class="splash-mark">CS</div><h1>CREATE <b>SENSITIVITY</b></h1><p>SETTINGS FOR FREE FIRE</p><div class="loader"><i></i></div><small>PREPARANDO SEU ESPAÇO...</small></div>
+<div id="app" class="hidden"><header class="topbar"><button id="menu-button" class="top-icon" aria-label="Abrir menu">☰</button><a class="brand" href="#">CS <span>CREATE <b>SENSITIVITY</b><small>SETTINGS FOR FREE FIRE</small></span></a><button id="new-chat-top" class="top-icon" aria-label="Nova conversa">+</button></header>
+<div id="backdrop" class="backdrop"></div><aside id="drawer" class="drawer"><div class="drawer-head"><div><small>SEU PERFIL</small><strong id="profile-name"></strong><span>Perfil local • nome automático</span></div><button id="close-drawer" class="close-button">×</button></div><button id="new-chat" class="new-chat">＋ Nova conversa</button><small class="history-title">HISTÓRICO DE CONVERSAS</small><div id="history" class="history"></div><p class="drawer-note">Seu nome é criado automaticamente e não pode ser alterado nesta versão.</p></aside>
+<main><section class="welcome"><small>SEU ASSISTENTE DE SENSIBILIDADE</small><h1>Encontre seu <em>melhor controle.</em></h1><p>Confirme seu dispositivo e descreva o tipo de sensibilidade que procura.</p></section>
+<section class="chat"><div class="chat-head"><span><i></i> <b id="chat-title">NOVA CONVERSA</b></span><small>CREATE SENSITIVITY</small></div><div id="messages" class="messages" aria-live="polite"></div>
+<div id="device-panel" class="device-panel hidden"><div class="panel-head"><div><b>SEU DISPOSITIVO</b><small>Confira a detecção ou escolha seu modelo.</small></div><button id="close-panel" class="close-button">×</button></div><p id="detect-status"></p><button id="detect-again" class="text-button">TENTAR DETECTAR NOVAMENTE</button><label for="device-search">Pesquisar marca ou modelo</label><input id="device-search" placeholder="Ex.: Motorola Moto G15"><div id="device-options" class="device-options"></div><p>Selecionado: <b id="selected-label">Nenhum</b></p><button id="confirm-device" class="cartoon">CONFIRMAR DISPOSITIVO</button><small>O navegador pode não revelar o modelo exato. Confira antes de continuar.</small></div>
+<form id="chat-form" class="composer"><button id="add-button" type="button" class="add" aria-label="Selecionar dispositivo">+</button><input id="chat-input" maxlength="700" placeholder="Descreva a sensibilidade que você quer..." required><button id="mic-button" type="button" class="mic" aria-label="Falar"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3ZM19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg></button><button class="send" aria-label="Enviar">➤</button></form><div class="hint"><span id="voice-status">Use + para confirmar seu celular ou o microfone para falar.</span><span>Não envie dados pessoais.</span></div></section>
+<section id="research-card" class="research hidden"><b>ETAPA DE PESQUISA</b><p id="research-copy"></p><small>Pesquisa online e IA externa ainda não estão conectadas. Não vamos inventar valores ou fingir que uma configuração foi pesquisada.</small></section><footer>CREATE SENSITIVITY SETTINGS FOR FREE FIRE • Projeto independente, não afiliado à Garena.</footer></main></div><script src="app.js"></script></body></html>
